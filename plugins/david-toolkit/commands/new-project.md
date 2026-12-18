@@ -26,9 +26,9 @@ Create the project directory with the **pipeline-proving stub** — dependency-f
 
 - `server.js` — `node:http` server: `GET /` returns a small HTML page ("<name> — paved road stub" + the idea's one-liner), `GET /healthz` returns `200` JSON `{"status":"ok"}`. Listens on `process.env.PORT || 3000`.
 - `build.mjs` — `node:fs`: recreate `deploy/`, copy `server.js` in, write `deploy/package.json` `{name, "scripts": {"start": "node server.js"}}`.
-- `package.json` — `{"name": "<name>", "private": true, "engines": {"node": ">=22"}, "scripts": {"test": "node --test", "build": "node build.mjs"}}`.
+- `package.json` — `{"name": "<name>", "private": true, "engines": {"node": ">=24"}, "scripts": {"test": "node --test", "build": "node build.mjs"}}`.
 - `test/healthz.test.js` — `node:test`: start the server on an ephemeral port, assert `/healthz` → 200 and `/` → 200.
-- `.nvmrc` → `22`. `.gitignore` → `node_modules/`, `deploy/`, `.env`.
+- `.nvmrc` → `24`. `.gitignore` → `node_modules/`, `deploy/`, `.env`.
 - `.github/workflows/staging.yml` and `production.yml` — thin callers exactly per `platform/README.md` (staging: `pull_request` types `[opened, synchronize, reopened, closed]`, concurrency group `staging` — one constant group per repo so concurrent PRs serialize against the single staging app — with cancel-in-progress, job id `ci`, `uses: DavidJGarcia-apps/platform/.github/workflows/staging.yml@v1` with `app: <name>` and the documented `permissions`; production: `push` to `main`, concurrency `production` no-cancel, job id `ci`, `uses: .../production.yml@v1`). If this text and `platform/README.md` ever disagree, the README wins.
 - `AGENTS.md` — from cookbook `templates/AGENTS-house-style.md`, placeholders filled (name, both URLs).
 - `CLAUDE.md` — first line `@AGENTS.md`, nothing else needed.
@@ -55,7 +55,7 @@ Run `npm install` (generates `package-lock.json` — **commit it**; the reusable
 
 All in `apps-rg`, South Central US, on `apps-plan` (per org-context; if org-context names differ, org-context wins):
 
-1. `az webapp create -g apps-rg -p apps-plan -n <name> --runtime "NODE:22-lts"` and the same for `<name>-staging`. (`az webapp show` first — skip if present.)
+1. `az webapp create -g apps-rg -p apps-plan -n <name> --runtime "NODE:24-lts"` and the same for `<name>-staging`. (`az webapp show` first — skip if present.)
 2. For both apps: `az webapp config set --always-on true`, `az webapp update --set httpsOnly=true` (auth cookies must never travel over plain HTTP), and `az webapp config appsettings set --settings SCM_DO_BUILD_DURING_DEPLOYMENT=false NODE_ENV=production` (prebuilt self-contained zips; NODE_ENV so libraries that key on it behave as production).
 
 ## Phase 5 — Identity (per-project OIDC, two principals)
