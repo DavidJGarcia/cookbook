@@ -19,7 +19,7 @@
 
 ## Conventions
 
-- npm + Node 22 (pinned via `.nvmrc`).
+- npm + Node 24 (pinned via `.nvmrc`).
 - `npm test` then `npm run build` must produce a self-contained `deploy/` directory: server entry, static assets, and a `package.json` whose `start` script runs the app on `$PORT`.
 - `GET /healthz` returns 200, unauthenticated — the deploy pipeline polls it.
 - The CI job name is exactly `ci` (branch protection requires that status check).
